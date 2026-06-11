@@ -8,6 +8,12 @@ class ResumeFeedback(BaseModel):
     details: list[str] = Field(default_factory=list)
 
 
+class ScoreBreakdownItem(BaseModel):
+    label: str
+    score: float
+    summary: str
+
+
 class ResumeAnalysisResponse(BaseModel):
     overall_score: float
     extraction_confidence: float
@@ -20,4 +26,4 @@ class ResumeAnalysisResponse(BaseModel):
     feedback: list[ResumeFeedback]
     suggestions: list[str]
     preview_text: str
-
+    score_breakdown: list[ScoreBreakdownItem] = Field(default_factory=list)

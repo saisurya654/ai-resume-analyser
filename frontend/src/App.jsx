@@ -5,6 +5,16 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000
 
 const initialResult = null;
 
+function getScoreTone(score) {
+  if (score >= 80) {
+    return "good";
+  }
+  if (score >= 60) {
+    return "medium";
+  }
+  return "low";
+}
+
 function StatCard({ label, value, accent }) {
   return (
     <div className="stat-card">
@@ -13,6 +23,25 @@ function StatCard({ label, value, accent }) {
         {value}
       </strong>
     </div>
+  );
+}
+
+function ScoreBar({ item }) {
+  const tone = getScoreTone(item.score);
+
+  return (
+    <article className={`score-bar-card tone-${tone}`}>
+      <div className="score-bar-header">
+        <div>
+          <h3>{item.label}</h3>
+          <p>{item.summary}</p>
+        </div>
+        <strong>{item.score}%</strong>
+      </div>
+      <div className="score-track" aria-hidden="true">
+        <div className="score-fill" style={{ width: `${item.score}%` }} />
+      </div>
+    </article>
   );
 }
 
@@ -71,6 +100,10 @@ export default function App() {
     }
   };
 
+  const weakestArea = result?.score_breakdown
+    ?.slice()
+    .sort((left, right) => left.score - right.score)?.[0];
+
   return (
     <div className="page-shell">
       <div className="hero-glow hero-glow-left" />
@@ -124,6 +157,31 @@ export default function App() {
                 <StatCard label="ATS Compatibility" value={`${result.ats_compatibility}%`} accent="#b45309" />
                 <StatCard label="Readability" value={`${result.readability_score}%`} accent="#7c3aed" />
                 <StatCard label="Extraction Confidence" value={`${result.extraction_confidence}%`} accent="#1d4ed8" />
+              </div>
+
+              <div className="panel spotlight-panel">
+                <div>
+                  <p className="eyebrow">Analysis Snapshot</p>
+                  <h2>Where this resume is strongest and where ATS score can still grow.</h2>
+                </div>
+                <div className="spotlight-copy">
+                  <p>
+                    {result.matched_keywords.length
+                      ? `Strongest keyword alignment detected around ${result.matched_keywords.slice(0, 4).join(", ")}.`
+                      : "No strong keyword alignment was detected from the provided job description yet."}
+                  </p>
+                  <p>
+                    {weakestArea
+                      ? `Lowest scoring area: ${weakestArea.label}. Focus there first for the fastest score lift.`
+                      : "Upload a resume and job description to unlock the detailed score breakdown."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="breakdown-grid">
+                {result.score_breakdown.map((item) => (
+                  <ScoreBar key={item.label} item={item} />
+                ))}
               </div>
 
               <div className="keyword-grid">
@@ -203,4 +261,3 @@ export default function App() {
     </div>
   );
 }
-
